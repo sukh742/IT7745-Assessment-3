@@ -1,0 +1,227 @@
+SMART HOTEL MANAGEMENT SYSTEM
+README
+
+1. ABOUT THE PROJECT
+
+This project is called Smart Hotel Management System with Intelligent Room Assignment.
+It was made as a student project for one small hotel.
+The hotel has about 30 rooms in the sample data.
+The system is used by hotel Admin and Staff.
+Guests do not log in to this version.
+
+The main purpose is to help hotel staff find a suitable room and avoid double booking.
+The system is a working local prototype. It has not been tested in a real hotel.
+
+2. WHAT THE SYSTEM DOES
+
+The main functions are:
+- Admin and Staff login and logout.
+- Admin management of staff accounts and hotel rooms.
+- Customer records with customer numbers and contact details.
+- Room search by stay dates, room type and number of guests.
+- Room ranking using guest preferences, amenities, readiness and room use.
+- Short reasons explaining each room recommendation.
+- Reservation confirmation, changes and cancellation.
+- Check-in and check-out.
+- Room cleaning and maintenance records.
+- Recording payments and checking booking totals.
+- Viewing reports and audit history.
+
+The system records payments only. It does not take real bank-card payments.
+All sample customers and phone numbers are fictional.
+
+3. SOFTWARE USED
+
+- Windows computer
+- Node.js and npm
+- React and Vite for the frontend
+- Node.js and Express for the backend
+- PostgreSQL for the database
+- pgAdmin 4 for database setup
+- Visual Studio and Developer PowerShell for coding
+- Git for keeping code changes
+
+The project was developed with Node.js 22 and PostgreSQL 18. Other compatible versions may work, but they have not been checked here.
+
+4. MAIN PROJECT FOLDERS
+
+Smart_Hotel_Final_Code/
+    backend/
+        server.js
+        src/
+            booking.js
+            score.js
+            data.js
+        scripts/
+            create-manager.js
+            run-experiments.js
+        tests/
+            booking.test.js
+            date.test.js
+            score.test.js
+            api.integration.test.js
+        package.json
+        package-lock.json (after npm install)
+        .env.example
+        .env (private; made on the computer)
+    frontend/
+        src/
+            App.jsx
+            main.jsx
+            style.css
+        vite.config.js
+        package.json
+        package-lock.json (after npm install)
+    database/
+        smart_hotel_db.sql
+        smart_hotel_data.sql
+        smart_hotel_test.sql
+    evidence/
+        results/ (made when experiments are run)
+    README.txt
+    INSTALLATION_GUIDE.txt
+
+Some folder names may differ if the student has saved an older package. The final database folder used for this project contains the three SQL files named above.
+
+5. DATABASES
+
+Two PostgreSQL databases are used.
+
+smart_hotel
+This is the main database for normal use of the application.
+The Admin and Staff accounts for ordinary use are saved here.
+
+smart_hotel_test
+This is a separate database for API tests and experiments.
+The tests can create and change bookings, so they must not be run on smart_hotel.
+
+The SQL files and the database names are different things.
+The file smart_hotel_test.sql is a testing SQL file. The PostgreSQL database itself is called smart_hotel_test.
+
+The main SQL file creates the hotel tables.
+The data SQL file adds fictional rooms, customers, bookings and payments.
+The testing SQL file checks the data and database rules in smart_hotel_test.
+
+6. HOW THE APPLICATION IS STARTED
+
+The backend and frontend are started in different PowerShell terminals.
+
+In the backend folder:
+    npm install
+    npm run dev
+
+In the frontend folder:
+    npm install
+    npm run dev
+
+The frontend is opened in a browser at:
+    http://localhost:5173
+
+The backend normally runs at:
+    http://localhost:3001
+
+The backend can be checked at:
+    http://localhost:3001/api/health
+
+The two servers must stay running while the application is being used.
+
+7. FIRST ADMIN LOGIN
+
+There is no fixed email or password supplied with the project.
+An Admin account is made by running this command inside the backend folder:
+    npm run create-admin
+
+A full name, email and new password are entered when asked.
+The password must be at least 12 characters long.
+The password must be kept private. It can be visible when typed in the terminal.
+The same email and password are used on the React login page.
+
+Staff accounts can then be made by the Admin using the Staff section.
+The role values used in the final database are admin and staff.
+
+8. HOW THE ROOM RECOMMENDATION WORKS
+
+First, rooms that do not meet the compulsory booking rules are removed.
+The remaining rooms are scored using the following settings:
+
+Preferred floor: 30%
+Other guest preferences: 25%
+Room readiness: 20%
+Amenities: 15%
+Recent room utilisation: 10%
+Total: 100%
+
+The factors are changed to values from 0 to 1 before the score is calculated.
+The highest-scoring valid room is shown first.
+These weights are student design settings. They were not taken from a hotel customer survey.
+A recommendation is not a confirmed booking until the booking is saved.
+
+9. DATABASE SAFETY
+
+A PostgreSQL constraint helps stop two active bookings for the same room and overlapping dates.
+The backend checks the booking again before saving it.
+Dates are handled using the New Zealand time zone, Pacific/Auckland.
+A check-in date is not changed into another date when it is sent through the API.
+
+Passwords are stored as hashes.
+The backend also checks whether an account is Admin or Staff.
+The private .env file must not be uploaded to Git or included in a public submission.
+
+10. TESTING DONE
+
+The following results were recorded from the local test environment:
+
+- 16 unit tests passed.
+- API integration tests passed after the test customer name was corrected.
+- Manual functional tests were reported as passed.
+- 20 out of 20 concurrency test rounds passed.
+- Each concurrency round used ten requests for one room and one set of dates.
+- Only one booking succeeded in every round.
+- 30 room recommendation scenarios were completed.
+- Mean preference alignment: weighted 0.876; first-fit 0.444; random-valid 0.572.
+- Changing the score weights changed the top room in 11 of 30 scenarios.
+- With ten parallel requests, the 95th-percentile API time was 31.02 ms.
+- The experiment database contained 35 rooms and 534 reservations at the recorded run.
+- A database count check also showed 122 customers and 505 payments.
+
+These were local tests using fictional data, not measurements from a real hotel.
+The 50 independent room-availability cases (NFR02) and the complete database backup-and-restore test (NFR06) were not completed at the time of the report draft.
+
+11. WHERE TEST RESULTS ARE SAVED
+
+Unit and API test output can be saved in evidence/ using PowerShell Tee-Object.
+
+    npm test 2>&1 | Tee-Object ..\evidence\unit_tests.txt
+    npm run test:integration 2>&1 | Tee-Object ..\evidence\api_tests.txt
+    npm run experiments 2>&1 | Tee-Object ..\evidence\experiment_run.txt
+
+The experiment runner also creates:
+
+    evidence/results/concurrency.csv
+    evidence/results/recommendations.csv
+    evidence/results/performance.csv
+    evidence/results/summary.json
+
+These files are made only after the commands are actually run.
+The tests must use the separate smart_hotel_test database.
+
+12. LIMITATIONS
+
+This project was made for only one hotel.
+Synthetic customers were used, so real guest behaviour was not measured.
+The scoring weights were not based on real guest feedback.
+The speed tests used a local computer, not an online production server.
+The system does not process card payments or connect to external booking websites.
+NFR02 and NFR06 still need full documented verification.
+
+13. SHARING THE PROJECT
+
+The source files, database SQL, package files, README, installation guide and real test evidence should be included in the project submission.
+The node_modules folders should not be submitted.
+The backend/.env file must not be submitted.
+The .env.example file should be included instead.
+
+The repository should contain real commits and the supervisors should be given access as required.
+If a password or session secret was previously shared or committed, it should be changed.
+
+For full installation steps, read INSTALLATION_GUIDE.txt.
