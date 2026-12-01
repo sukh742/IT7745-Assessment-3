@@ -1,0 +1,433 @@
+SMART HOTEL MANAGEMENT SYSTEM
+FULL INSTALLATION AND RUNNING GUIDE
+Windows, Visual Studio, PostgreSQL and pgAdmin 4
+
+This guide explains the setup from the beginning. It uses simple steps so that the project can be run on another Windows computer.
+
+IMPORTANT
+- The main database is called smart_hotel.
+- The separate test database is called smart_hotel_test.
+- The SQL files are called smart_hotel_db.sql, smart_hotel_data.sql and smart_hotel_test.sql.
+- These are different names for different things.
+- Back up any existing database before changing or reseeding it.
+- Automated integration tests and experiments must only use smart_hotel_test.
+- The private database password and session secret must never be shared.
+
+PART 1. INSTALL THE SOFTWARE
+
+1. Node.js is installed from the official Node.js website.
+   A version compatible with the project is selected. Node.js 22 was used during development.
+2. PostgreSQL and pgAdmin 4 are installed.
+   PostgreSQL 18 was used during development. The default PostgreSQL port is usually 5432.
+3. The password chosen during PostgreSQL setup is kept safely.
+   This password is later entered into backend/.env.
+4. Visual Studio is opened. Its Developer PowerShell terminal can be used for the commands.
+5. Git is installed if a Git repository is required for the submission.
+
+Open PowerShell and check Node.js and npm:
+    node -v
+    npm -v
+
+A version number should be displayed for each command.
+If an 'npm.ps1 cannot be loaded' error appears in PowerShell, npm.cmd can be used instead of npm.
+
+PART 2. PLACE THE PROJECT FILES
+
+1. The Smart_Hotel_Final_Code folder is copied or extracted to a suitable location.
+   An example location is:
+       C:\Repo\Sukhbinder\Smart_Hotel_Final_Code
+2. The project should contain backend, frontend and database folders.
+3. The final database folder should contain:
+       smart_hotel_db.sql
+       smart_hotel_data.sql
+       smart_hotel_test.sql
+4. Old SQL files from earlier versions do not need to be run again.
+5. The database is not inside the project folder. The actual data is stored by PostgreSQL.
+
+PART 3. OPEN POSTGRESQL AND PGADMIN
+
+1. Open pgAdmin 4 from the Windows Start menu.
+2. In the left panel, expand Servers.
+3. Open the PostgreSQL server, usually named PostgreSQL 18.
+4. Enter the PostgreSQL password if asked.
+5. Expand Databases.
+
+If the PostgreSQL server does not open, check that the PostgreSQL Windows service is running.
+
+PART 4. CREATE THE MAIN DATABASE
+
+This part is for a new installation. If the main database already contains wanted records, it should not be recreated.
+
+1. In pgAdmin, right-click Databases.
+2. Select Create -> Database.
+3. Set the Database name to:
+       smart_hotel
+4. Leave Owner as postgres unless another PostgreSQL user was prepared.
+5. Click Save.
+6. Right-click smart_hotel and open Query Tool.
+
+PART 5. CREATE THE MAIN TABLES AND SAMPLE DATA
+
+For a NEW empty smart_hotel database:
+
+1. In Query Tool, select the Open File icon.
+2. Open database/smart_hotel_db.sql.
+3. Press F5 or click Execute.
+4. Open the Messages tab. The script should finish without an error.
+5. Open database/smart_hotel_data.sql.
+6. Press F5 again.
+7. Check the Messages tab.
+
+For an EXISTING smart_hotel database:
+
+1. A backup is made first.
+2. The schema file is checked against the existing database structure before it is executed.
+3. The data file is NOT run again simply to refresh the screen. It deletes and replaces some generated test reservations.
+4. If the database already has the required tables and records, it can be left unchanged.
+
+Do not run smart_hotel_test.sql in the main database. It is meant for the test database only.
+
+To check a new database, run these queries in Query Tool:
+
+    SELECT current_database();
+    SELECT COUNT(*) AS rooms FROM rooms;
+    SELECT COUNT(*) AS customers FROM guests;
+    SELECT COUNT(*) AS reservations FROM reservations;
+    SELECT COUNT(*) AS payments FROM payments;
+
+The sample data is fictional. Its dates are based on New Zealand time when it is seeded.
+Record totals can increase after manual bookings, automated tests or further experiments.
+
+PART 6. PREPARE THE BACKEND .env FILE
+
+1. Open the backend folder in Visual Studio or File Explorer.
+2. Make a copy of .env.example.
+3. Rename the copy to .env.
+4. Open .env and enter the local PostgreSQL connection details.
+5. The file should look similar to this, with private values replaced:
+
+    PGHOST=localhost
+    PGPORT=5432
+    PGUSER=postgres
+    PGPASSWORD=YOUR_OWN_POSTGRESQL_PASSWORD
+    PGDATABASE=smart_hotel
+    PORT=3001
+    NODE_ENV=development
+    SESSION_SECRET=YOUR_OWN_RANDOM_SECRET
+    FRONTEND_ORIGIN=http://localhost:5173
+
+The password and secret shown above are placeholders. They must not be used as real values.
+Do not add quotes around normal values or leave SESSION_SECRET blank.
+
+To create a session secret, open PowerShell and run:
+
+    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+Copy the generated text into SESSION_SECRET in backend/.env.
+This secret is not a login password. It is used to protect sessions.
+
+Save .env and do not upload it to GitHub or the project submission.
+
+PART 7. INSTALL AND START THE BACKEND
+
+Open the Developer PowerShell terminal in Visual Studio.
+Go to the backend folder:
+
+    cd "C:\Repo\Sukhbinder\Smart_Hotel_Final_Code\backend"
+
+Install the packages:
+
+    npm install
+
+Start the backend:
+
+    npm run dev
+
+The expected message is similar to:
+    Smart Hotel backend is running: http://localhost:3001
+
+Leave this terminal open.
+
+To check the backend, open this address in Chrome:
+    http://localhost:3001/api/health
+
+The response should show ok: true and the connected database name.
+If the database name is not smart_hotel, the backend configuration should be checked before normal use.
+
+PART 8. CREATE THE FIRST ADMIN ACCOUNT
+
+For a new database, the first Admin account is created from the backend folder.
+
+Open another backend PowerShell terminal and run:
+
+    npm run create-admin
+
+The script asks for:
+    Admin full name
+    Admin email
+    New password (at least 12 characters)
+
+Example email format:
+    admin@example.com
+
+This is only an example. No fixed login account is provided.
+Choose a different private password. The password may be visible when typed in the terminal.
+
+If the script says that the email already exists, that account has not been overwritten.
+The account may already have been created during an earlier setup.
+
+Later, the Admin can create Staff accounts in the Staff page.
+Do not manually change the role name to receptionist. The database uses admin and staff.
+
+PART 9. INSTALL AND START THE FRONTEND
+
+Open a NEW PowerShell terminal.
+Go to the frontend folder:
+
+    cd "C:\Repo\Sukhbinder\Smart_Hotel_Final_Code\frontend"
+
+Install the packages:
+
+    npm install
+
+Start Vite:
+
+    npm run dev
+
+The local frontend is normally available at:
+    http://127.0.0.1:5173
+
+The website can also be opened at:
+    http://localhost:5173
+
+For login requests, the address in the browser must agree with FRONTEND_ORIGIN in backend/.env.
+If Chrome uses localhost:5173, FRONTEND_ORIGIN should be http://localhost:5173.
+If Chrome uses 127.0.0.1:5173, FRONTEND_ORIGIN should be http://127.0.0.1:5173.
+Restart the backend after changing .env.
+
+Leave both backend and frontend terminals running.
+
+PART 10. LOG IN AND CHECK THE MAIN PAGES
+
+1. Open the frontend in Chrome.
+2. Enter the Admin email and password created in Part 8.
+3. Open Dashboard, Find room, Reservations, Guests and Rooms.
+4. Also check Payments, Maintenance, Staff, Audit and Reports where allowed.
+5. Search for a room and check that ranked results are shown.
+6. Confirm only fictional bookings during testing.
+7. Check that the saved booking appears in Reservations.
+
+If the page is blank, check the backend terminal for errors and confirm the database tables exist.
+
+PART 11. CREATE THE SEPARATE TEST DATABASE
+
+The database for automated tests is called:
+    smart_hotel_test
+
+Do not put the .sql ending in this database name.
+
+1. Open pgAdmin.
+2. Right-click Databases -> Create -> Database.
+3. Name it smart_hotel_test.
+4. Save it.
+5. Right-click smart_hotel_test -> Query Tool.
+6. Open and run smart_hotel_db.sql first.
+7. Open and run smart_hotel_data.sql second.
+8. Open and run smart_hotel_test.sql third.
+9. Check the Messages and Data Output tabs.
+
+The third file performs SQL checks. It is not a replacement for the Node.js integration tests.
+If the test database already contains the tables and the sample records, there is no need to seed it again.
+
+Verify the selected database and record counts:
+
+    SELECT current_database();
+    SELECT COUNT(*) AS rooms FROM rooms;
+    SELECT COUNT(*) AS customers FROM guests;
+    SELECT COUNT(*) AS reservations FROM reservations;
+    SELECT COUNT(*) AS payments FROM payments;
+
+At least 30 rooms and 500 reservations are needed for the planned performance experiment.
+
+PART 12. RUN UNIT TESTS
+
+Unit tests do not need the main hotel website to be open.
+
+In a backend PowerShell terminal:
+
+    cd "C:\Repo\Sukhbinder\Smart_Hotel_Final_Code\backend"
+    npm test
+
+The test runner checks date handling, booking input and room scoring.
+Sixteen unit tests passed in the recorded project run. A database test being skipped during the normal npm test command is expected.
+
+To save the output, run:
+
+    npm test 2>&1 | Tee-Object ..\evidence\unit_tests.txt
+
+The result file is saved in the evidence folder, not inside backend/tests.
+
+PART 13. RUN API INTEGRATION TESTS
+
+IMPORTANT: These tests create and change PostgreSQL data.
+They must only be run against smart_hotel_test.
+
+1. Check that backend/tests/api.integration.test.js expects smart_hotel_test.
+2. Check that the customer-search test uses the current seed name Customer 100.
+3. In the SAME backend PowerShell terminal, run these commands one line at a time:
+
+    $env:PGDATABASE="smart_hotel_test"
+    $env:RUN_DB_TESTS="1"
+    echo $env:PGDATABASE
+    npm run test:integration
+
+The echo command should print smart_hotel_test.
+The integration test starts its own temporary API listener. A separate npm run dev backend is not required for this command.
+
+Once the checks pass, save the output:
+
+    npm run test:integration 2>&1 | Tee-Object ..\evidence\api_tests.txt
+
+The project previously passed the API integration checks after the customer-name test was corrected.
+The results must be checked again if the code or database is changed.
+
+PART 14. RUN THE THREE EXPERIMENTS
+
+Keep PGDATABASE set to smart_hotel_test in that same PowerShell terminal.
+
+Run:
+
+    npm run experiments
+
+To save the terminal output:
+
+    npm run experiments 2>&1 | Tee-Object ..\evidence\experiment_run.txt
+
+The runner checks that it is using a separate test database.
+It also checks for enough rooms, reservations and recent room use.
+The experiments create additional test bookings and rooms, so the record counts may increase.
+
+The experiment outputs are saved in:
+
+    evidence\results\concurrency.csv
+    evidence\results\recommendations.csv
+    evidence\results\performance.csv
+    evidence\results\summary.json
+
+The first experiment sends ten requests for one room in each of 20 rounds.
+The second compares 30 room recommendation scenarios, including weight changes.
+The third measures API times with 1, 5 and 10 concurrent requests.
+The summary includes minimum, maximum, mean and standard deviation.
+
+The recorded experiment run had 35 rooms, 534 reservations and 20/20 successful concurrency rounds.
+These are results from a previous run. A new run should be reported using its own saved output.
+
+PART 15. MANUAL FUNCTIONAL AND NFR TESTS
+
+A new set of fictional data is used for tests that change bookings.
+The main application should not be changed by automated experiments.
+
+Manual checks include:
+- Correct and incorrect login.
+- Admin and Staff permissions.
+- Adding and editing rooms and customers.
+- Room search, sorting and recommendation reasons.
+- Booking, editing and cancellation.
+- Check-in, check-out and room readiness.
+- Payments and overpayment rejection.
+- Maintenance closure rules.
+- Reporting and audit records.
+- Clear messages for invalid booking details.
+
+The Report 2 non-functional checks also include:
+- NFR02: 50 independently checked room-search cases. These were not finished.
+- NFR06: backup and restore with matching record counts and guest/room links. This was not finished.
+- Keyboard use, privacy checks, security and log traceability.
+
+Actual results should be saved as Pass or Fail with screenshots or SQL output.
+Tests should not be marked as completed just because the function is visible on the screen.
+
+PART 16. MAKE A DATABASE BACKUP
+
+This step is useful before further changes. It is also needed for NFR06.
+
+1. Open pgAdmin.
+2. Right-click smart_hotel_test -> Backup.
+3. Select Custom format.
+4. Choose a destination and name such as smart_hotel_test.backup.
+5. Complete the backup and confirm that no error was reported.
+6. Create an empty database named smart_hotel_restore.
+7. Right-click smart_hotel_restore -> Restore.
+8. Select the backup file and complete Restore.
+9. Run the same room, customer, reservation and payment count queries in both databases.
+10. Check that the counts match and guest/room links are not broken.
+
+This test should only be reported as passed after the restore and comparisons actually succeed.
+
+PART 17. RETURN TO NORMAL APP MODE
+
+The PowerShell test setting can override the name written in .env.
+After integration tests and experiments, the main database must be selected again.
+
+In a new backend PowerShell terminal:
+
+    cd "C:\Repo\Sukhbinder\Smart_Hotel_Final_Code\backend"
+    $env:PGDATABASE="smart_hotel"
+    Remove-Item Env:RUN_DB_TESTS -ErrorAction SilentlyContinue
+    npm run dev
+
+The normal browser login now uses the Admin account stored in smart_hotel.
+Do not use the account that was automatically created in the separate test database.
+
+PART 18. COMMON ERRORS AND SIMPLE FIXES
+
+Error: vite is not recognized
+Fix: Run npm install in the frontend folder, then npm run dev.
+
+Error: Port 5173 is already in use
+Fix: Stop the older Vite terminal with Ctrl+C. Only one frontend should use port 5173.
+
+Error: Request origin not allowed
+Fix: Set FRONTEND_ORIGIN to the exact browser origin (localhost or 127.0.0.1), save .env and restart the backend.
+
+Error: SESSION_SECRET missing
+Fix: Generate a new random value with the Node.js command in Part 6 and save it in backend/.env.
+
+Error: Database does not exist
+Fix: Check the exact PostgreSQL database name in pgAdmin. The SQL filename is not the database name. Also check PGHOST and PGPORT.
+
+Error: current transaction is aborted (25P02)
+Fix: Open Query Tool, run ROLLBACK, and find the first SQL error in the Messages tab before running the file again.
+
+Error: npm run tests:integration is missing
+Fix: The command is npm run test:integration (test is singular).
+
+Error: Integration test expects a different database name
+Fix: Use smart_hotel_test consistently in PGDATABASE and the local test guard. Never weaken the guard to allow the main database.
+
+Error: Customer 100 search test fails
+Fix: Confirm that Customer 100 exists in the test database and that both the search query and expected name use Customer 100. Do not force the test to pass if the data is missing.
+
+Error: Nothing appears after $env:PGDATABASE=...
+Fix: This is normal. It only sets the PowerShell variable. The testing command must be run separately.
+
+PART 19. PREPARE THE SUBMISSION
+
+Include:
+- Frontend and backend source code.
+- Database SQL files.
+- package.json and package-lock.json.
+- .env.example, but NOT .env.
+- README and installation guide.
+- Tests and genuine test-output files.
+- CSV and JSON experiment results.
+- Screenshots, report and genuine project records.
+- Git repository URL with the actual commit history.
+
+Do not include:
+- node_modules folders.
+- Real database passwords.
+- SESSION_SECRET values.
+- Real customer or card data.
+
+The project should be checked once again from the README instructions before the final submission.
